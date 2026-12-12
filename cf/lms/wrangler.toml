@@ -1,0 +1,28 @@
+name = "lms-tvu-api"
+main = "src/worker.js"
+compatibility_date = "2026-11-15"
+workers_dev = true
+preview_urls = false
+
+# Public Unofficial Semyad API (سامانه سمیاد دانشگاه ملی مهارت آذربایجان شرقی)
+# On-demand only: no [triggers] crons block.
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+
+[vars]
+MAX_AGE_MINUTES = "30"
+DEFAULT_HOST = "lms17.tvu.ac.ir"
+ALLOWED_HOST_PATTERN = "^lms\\d+\\.tvu\\.ac\\.ir$"
+
+[[kv_namespaces]]
+binding = "LMS"
+id = "e58f2a39b11b45e7af92ed1e88635976"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true

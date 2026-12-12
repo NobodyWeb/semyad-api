@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کلاس‌های بعدی — سامانه سمیاد دانشگاه ملی مهارت آذربایجان شرقی</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#252a33; --text:#e7e9ee;
+    --muted:#8b93a3; --accent:#4d9cf5; --ok:#34c38f; --wait:#f0b429;
+  }
+  @media (prefers-color-scheme: light){
+    :root{--bg:#f6f7f9; --card:#fff; --line:#e4e7ec; --text:#14161a;
+          --muted:#5d6675; --accent:#0b57d0}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+       font:15px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;padding:24px}
+  header{display:flex;align-items:baseline;gap:12px;max-width:760px;
+         margin:0 auto 18px;flex-wrap:wrap}
+  h1{font-size:19px;margin:0;font-weight:650}
+  .stamp{color:var(--muted);font-size:13px;margin-inline-start:auto}
+  main{max-width:760px;margin:0 auto;display:grid;gap:10px}
+  .row{display:grid;grid-template-columns:68px 1fr auto;gap:14px;
+       align-items:center;background:var(--card);border:1px solid var(--line);
+       border-radius:12px;padding:12px 14px}
+  .when{text-align:center;line-height:1.25}
+  .when b{display:block;font-size:15px}
+  .when span{color:var(--muted);font-size:12px}
+  .name{font-weight:600}
+  .meta{color:var(--muted);font-size:13px}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap;
+        border:1px solid var(--line);color:var(--muted)}
+  .pill.live{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+  .empty,.err{max-width:760px;margin:40px auto;text-align:center;color:var(--muted)}
+  a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>کلاس‌های بعدی</h1>
+  <span class="stamp" id="stamp">در حال بارگذاری…</span>
+</header>
+<main id="list"></main>
+
+<script>
+const list = document.getElementById('list');
+const stamp = document.getElementById('stamp');
+
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function render(rows, done){
+  list.replaceChildren();
+  if (!rows.length) {
+    list.append(el('p', 'empty', 'جلسه‌ای در پیش نیست.'));
+    return;
+  }
+  for (const s of rows){
+    const row = el('div', 'row');
+    const when = el('div', 'when');
+    when.append(el('b', null, s.date_fa_short || s.gregorian));
+    when.append(el('span', null, `${s.time}–${s.end_time || ''}`));
+    const mid = el('div');
+    mid.append(el('div', 'name', s.course_name));
+    const bits = [s.title, s.teacher].filter(Boolean).join(' · ');
+    mid.append(el('div', 'meta', bits));
+    const pill = el('span', 'pill', s.status || '');
+    if ((s.status || '').includes('برگزار')) pill.classList.add('live');
+    row.append(when, mid, pill);
+    list.append(row);
+  }
+  done();
+}
+
+async function load(){
+  try {
+    const r = await fetch('/api/v1/next?limit=8', {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    render(data.sessions, () => {
+      stamp.textContent = `به‌روزرسانی: ${new Date().toLocaleTimeString('fa-IR')}`;
+    });
+  } catch (e) {
+    list.replaceChildren(el('p', 'err', 'خطا در دریافت داده: ' + e.message));
+    stamp.textContent = '';
+  }
+}
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

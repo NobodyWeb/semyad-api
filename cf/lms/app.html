@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سامانه سمیاد API — دانشگاه ملی مهارت آذربایجان شرقی</title>
+<style>
+  :root {
+    --bg: #0b1120; --surface: #111827; --card: #161f33; --border: #243047;
+    --ink: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #6366f1;
+    --ok: #34d399; --warn: #fbbf24; --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif;
+    background: radial-gradient(circle at top right, #172554 0%, var(--bg) 52%);
+    color: var(--ink); min-height: 100vh; line-height: 1.65;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 20px 16px 56px; }
+  header.top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
+  }
+  .brand h1 { margin: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+  .brand small { color: var(--muted); font-size: .84rem; display: block; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: .75rem; background: rgba(56,189,248,.12);
+    color: var(--accent); border: 1px solid rgba(56,189,248,.28);
+  }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border); background: var(--card); color: var(--ink);
+    padding: 8px 14px; border-radius: 10px; font: inherit; font-size: .88rem;
+    cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #4f46e5); border: none; color: #fff; font-weight: 600;
+  }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ok { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.4); color: var(--ok); }
+  .btn.danger { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.35); color: var(--err); }
+  .card {
+    background: rgba(22,31,51,.88); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; margin-bottom: 18px; backdrop-filter: blur(8px);
+  }
+  .auth-box { max-width: 480px; margin: 28px auto; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab {
+    padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: .86rem;
+  }
+  .tab.active { background: rgba(56,189,248,.14); color: var(--accent); border-color: rgba(56,189,248,.45); }
+  label { display: block; font-size: .84rem; color: var(--muted); margin: 10px 0 4px; }
+  input, select {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  .hint { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+  .msg { padding: 10px 12px; border-radius: 10px; font-size: .86rem; margin-top: 12px; display: none; }
+  .msg.show { display: block; }
+  .msg.err { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.35); color: #fecaca; }
+  .msg.ok { background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.35); color: #a7f3d0; }
+  .hero {
+    background: linear-gradient(135deg, rgba(2,132,199,.22), rgba(79,70,229,.22));
+    border: 1px solid rgba(56,189,248,.35); border-radius: 16px; padding: 20px; margin-bottom: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .countdown { font-size: 1.55rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .item h4 { margin: 0; font-size: .98rem; }
+  .meta { font-size: .82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: .75rem;
+    background: rgba(148,163,184,.14); color: var(--muted);
+  }
+  .badge.live { background: rgba(52,211,153,.16); color: var(--ok); }
+  .badge.upcoming { background: rgba(251,191,36,.16); color: var(--warn); }
+  .row-actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  pre {
+    background: #090d16; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; overflow-x: auto; direction: ltr; text-align: left; font-size: .82rem; color: #cbd5e1;
+  }
+  .hidden { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <h1>سامانه سمیاد API <span class="pill">v3.0 Public</span></h1>
+      <small>دانشگاه ملی مهارت آذربایجان شرقی (lms17.tvu.ac.ir و سایر واحدهای سمیاد)</small>
+    </div>
+    <div class="nav-links">
+      <a class="btn" href="/docs">مستندات تعاملی (Scalar)</a>
+      <a class="btn" href="/openapi.json" target="_blank">OpenAPI</a>
+      <a class="btn" href="https://github.com/NobodyWEB/semyad-api" target="_blank">GitHub</a>
+    </div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <section id="auth-view" class="card auth-box">
+    <h2 style="margin-top:0;font-size:1.1rem">ورود به داشبورد و دریافت توکن API</h2>
+    <div class="tabs">
+      <button class="tab active" data-auth-tab="login">اکانت سمیاد</button>
+      <button class="tab" data-auth-tab="cookie">کوکی مرورگر</button>
+      <button class="tab" data-auth-tab="key">کلید سلف‌هاست</button>
+    </div>
+
+    <form id="form-login">
+      <label for="f-user">نام کاربری (شماره دانشجویی / کد ملی)</label>
+      <input id="f-user" autocomplete="username" required placeholder="مثلاً 051110...">
+      <label for="f-pass">رمز عبور سمیاد</label>
+      <input id="f-pass" type="password" autocomplete="current-password" required>
+      <label for="f-host">دامنه واحد دانشگاهی</label>
+      <input id="f-host" value="lms17.tvu.ac.ir" dir="ltr">
+      <div class="hint">امنیت: رمز عبور شما در سرور ذخیره نمی‌شود؛ فقط توکن رمزنگاری‌شده AES-256-GCM برگردانده می‌شود.</div>
+      <button class="btn primary" style="width:100%;margin-top:14px;justify-content:center" type="submit">ورود و دریافت توکن</button>
+    </form>
+
+    <form id="form-cookie" class="hidden">
+      <label for="f-cookie">مقدار کوکی session (بدون خروج نشست مرورگر)</label>
+      <input id="f-cookie" dir="ltr" placeholder="session=..." required>
+      <label for="f-chost">دامنه واحد دانشگاهی</label>
+      <input id="f-chost" value="lms17.tvu.ac.ir" dir="ltr">
+      <button class="btn primary" style="width:100%;margin-top:14px;justify-content:center" type="submit">تایید کوکی و ورود</button>
+    </form>
+
+    <form id="form-key" class="hidden">
+      <label for="f-key">کلید دسترسی (x-access-key در حالت سلف‌هاست)</label>
+      <input id="f-key" type="password" dir="ltr" required>
+      <button class="btn primary" style="width:100%;margin-top:14px;justify-content:center" type="submit">اتصال با کلید دسترسی</button>
+    </form>
+
+    <div id="auth-msg" class="msg"></div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="app-view" class="hidden">
+    <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <strong id="u-name">در حال بارگذاری...</strong>
+        <div class="meta">
+          <span id="u-host" dir="ltr"></span>
+          <span id="u-mode"></span>
+          <span id="u-sem"></span>
+        </div>
+      </div>
+      <div class="row-actions" style="margin:0">
+        <button class="btn" id="btn-copy-token">کپی توکن Bearer</button>
+        <button class="btn" id="btn-refresh">بروزرسانی</button>
+        <button class="btn danger" id="btn-logout">خروج</button>
+      </div>
+    </div>
+
+    <div id="hero" class="hero hidden">
+      <div>
+        <div class="pill" style="margin-bottom:6px">کلاس بعدی</div>
+        <h3 id="hero-title" style="margin:0 0 4px"></h3>
+        <div class="meta" id="hero-meta"></div>
+      </div>
+      <div style="text-align:center">
+        <div class="countdown" id="hero-cd">--:--:--</div>
+        <div class="row-actions" style="justify-content:center">
+          <button class="btn primary" id="hero-join">ورود مستقیم به اتاق کلاس</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-view="upcoming">کلاس‌های پیش‌رو</button>
+      <button class="tab" data-view="sessions">همه جلسات</button>
+      <button class="tab" data-view="courses">درس‌ها</button>
+      <button class="tab" data-view="academic">تکالیف و آزمون‌ها</button>
+      <button class="tab" data-view="dev">استفاده در کد و تقویم</button>
+    </div>
+
+    <div id="pane-upcoming" class="grid"></div>
+    <div id="pane-sessions" class="grid hidden"></div>
+    <div id="pane-courses" class="grid hidden"></div>
+    <div id="pane-academic" class="card hidden"></div>
+    <div id="pane-dev" class="card hidden">
+      <h3 style="margin-top:0">تقویم iCalendar و نمونه کد API</h3>
+      <div class="row-actions" style="margin-bottom:14px">
+        <a id="link-ics" class="btn ok" target="_blank">دانلود / اشتراک تقویم (.ics)</a>
+        <a id="link-md" class="btn" target="_blank">گزارش Markdown</a>
+        <a class="btn" href="/docs" target="_blank">باز کردن Scalar Docs</a>
+      </div>
+      <label>cURL</label>
+      <pre id="code-curl"></pre>
+      <label>JavaScript (fetch)</label>
+      <pre id="code-js"></pre>
+    </div>
+  </section>
+
+  <footer>
+    سرویس غیررسمی و متن‌باز برای <strong>سامانه سمیاد دانشگاه ملی مهارت آذربایجان شرقی</strong> —
+    <a href="https://github.com/NobodyWEB/semyad-api" target="_blank">NobodyWEB/semyad-api</a>
+  </footer>
+</div>
+
+<script>
+const STORAGE_KEY = "semyad_auth_v3";
+const $ = (id) => document.getElementById(id);
+let auth = null;
+let state = { profile: null, courses: [], sessions: [], next: [], homeworks: [], exams: [] };
+let cdTimer = null;
+
+function loadAuth() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch { return null; }
+}
+function saveAuth(a) {
+  auth = a;
+  if (a) localStorage.setItem(STORAGE_KEY, JSON.stringify(a));
+  else localStorage.removeItem(STORAGE_KEY);
+}
+function showMsg(el, text, type = "err") {
+  el.textContent = text;
+  el.className = `msg show ${type}`;
+}
+function hideMsg(el) { el.className = "msg"; }
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (auth?.mode === "bearer") headers["authorization"] = `Bearer ${auth.token}`;
+  else if (auth?.mode === "legacy") headers["x-access-key"] = auth.key;
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && data.code === "SESSION_EXPIRED") {
+      showMsg($("toast"), "نشست سمیاد منقضی شده است؛ لطفاً دوباره وارد شوید.", "err");
+    }
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+// Auth tabs
+document.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-auth-tab]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const t = btn.dataset.authTab;
+    ["login", "cookie", "key"].forEach((k) => $(`form-${k}`).classList.toggle("hidden", k !== t));
+    hideMsg($("auth-msg"));
+  };
+});
+
+// Dashboard tabs
+document.querySelectorAll("[data-view]").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const v = btn.dataset.view;
+    ["upcoming", "sessions", "courses", "academic", "dev"].forEach((k) => {
+      $(`pane-${k}`).classList.toggle("hidden", k !== v);
+    });
+  };
+});
+
+$("form-login").onsubmit = async (e) => {
+  e.preventDefault();
+  hideMsg($("auth-msg"));
+  const btn = e.target.querySelector("button");
+  btn.disabled = true; btn.textContent = "در حال ورود به سمیاد...";
+  try {
+    const res = await fetch("/api/v1/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        username: $("f-user").value.trim(),
+        password: $("f-pass").value,
+        host: $("f-host").value.trim() || "lms17.tvu.ac.ir",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "ورود ناموفق بود");
+    $("f-pass").value = "";
+    saveAuth({ mode: "bearer", token: data.token, host: data.host });
+    await bootApp();
+  } catch (err) {
+    showMsg($("auth-msg"), err.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "ورود و دریافت توکن";
+  }
+};
+
+$("form-cookie").onsubmit = async (e) => {
+  e.preventDefault();
+  hideMsg($("auth-msg"));
+  const btn = e.target.querySelector("button");
+  btn.disabled = true; btn.textContent = "در حال بررسی کوکی...";
+  try {
+    const res = await fetch("/api/v1/auth/cookie", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        cookie: $("f-cookie").value.trim(),
+        host: $("f-chost").value.trim() || "lms17.tvu.ac.ir",
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "کوکی نامعتبر است");
+    saveAuth({ mode: "bearer", token: data.token, host: data.host });
+    await bootApp();
+  } catch (err) {
+    showMsg($("auth-msg"), err.message, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "تایید کوکی و ورود";
+  }
+};
+
+$("form-key").onsubmit = async (e) => {
+  e.preventDefault();
+  hideMsg($("auth-msg"));
+  saveAuth({ mode: "legacy", key: $("f-key").value.trim(), host: "lms17.tvu.ac.ir" });
+  try {
+    await bootApp();
+  } catch (err) {
+    saveAuth(null);
+    showMsg($("auth-msg"), err.message, "err");
+  }
+};
+
+$("btn-logout").onclick = () => {
+  saveAuth(null);
+  clearInterval(cdTimer);
+  $("app-view").classList.add("hidden");
+  $("auth-view").classList.remove("hidden");
+};
+
+$("btn-copy-token").onclick = async () => {
+  const val = auth?.mode === "bearer" ? auth.token : auth?.key;
+  if (!val) return;
+  await navigator.clipboard.writeText(val);
+  showMsg($("toast"), "توکن در کلیپ‌بورد کپی شد.", "ok");
+  setTimeout(() => hideMsg($("toast")), 2500);
+};
+
+$("btn-refresh").onclick = () => bootApp(true);
+
+async function joinSession(sid, cid) {
+  hideMsg($("toast"));
+  try {
+    const q = cid ? `?course_id=${encodeURIComponent(cid)}` : "";
+    const res = await api(`/api/v1/sessions/${sid}/join${q}`);
+    if (res.url) window.open(res.url, "_blank", "noopener");
+  } catch (err) {
+    showMsg($("toast"), err.message, "err");
+  }
+}
+
+function sessionCard(s) {
+  const isLive = (s.status || "").includes("برگزار");
+  const isFuture = (s.status || "").includes("شروع نشده") || (s.status || "").includes("آینده");
+  const cls = isLive ? "live" : (isFuture ? "upcoming" : "");
+  const div = document.createElement("div");
+  div.className = "item";
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+      <h4>${s.course_name || "درس"}</h4>
+      <span class="badge ${cls}">${s.status || "نامشخص"}</span>
+    </div>
+    <div class="meta">${s.title || ""}</div>
+    <div class="meta">
+      <span>📅 ${s.date_fa_short || s.date_fa || ""}</span>
+      <span>🕒 ${s.time || ""}${s.end_time ? " – " + s.end_time : ""}</span>
+      ${s.teacher ? `<span>👨‍🏫 ${s.teacher}</span>` : ""}
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" data-join="${s.session_id}" data-cid="${s.course_id}">ورود به کلاس</button>
+      ${s.url ? `<a class="btn" href="${s.url}" target="_blank" rel="noopener">صفحه در سمیاد</a>` : ""}
+    </div>
+  `;
+  div.querySelector("[data-join]").onclick = () => joinSession(s.session_id, s.course_id);
+  return div;
+}
+
+function startCountdown(s) {
+  clearInterval(cdTimer);
+  if (!s || !s.gregorian || !s.time) { $("hero").classList.add("hidden"); return; }
+  $("hero").classList.remove("hidden");
+  $("hero-title").textContent = `${s.course_name} — ${s.title}`;
+  $("hero-meta").textContent = `${s.date_fa_short || s.date_fa} | ساعت ${s.time}${s.end_time ? " تا " + s.end_time : ""}${s.teacher ? " | " + s.teacher : ""}`;
+  $("hero-join").onclick = () => joinSession(s.session_id, s.course_id);
+
+  const target = new Date(`${s.gregorian}T${s.time.padStart(5, "0")}:00+03:30`).getTime();
+  const tick = () => {
+    const diff = target - Date.now();
+    if (diff <= 0) { $("hero-cd").textContent = "در حال برگزاری!"; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const sec = Math.floor((diff % 60000) / 1000);
+    $("hero-cd").textContent = (d ? `${d} روز و ` : "")
+      + [h, m, sec].map((n) => String(n).padStart(2, "0")).join(":");
+  };
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+function renderDevSnippets() {
+  const origin = location.origin;
+  const q = auth.mode === "bearer"
+    ? `?token=${encodeURIComponent(auth.token)}`
+    : `?key=${encodeURIComponent(auth.key)}`;
+  $("link-ics").href = `/api/v1/calendar.ics${q}`;
+  $("link-md").href = `/api/v1/report.md${q}`;
+  const hdr = auth.mode === "bearer"
+    ? `-H "Authorization: Bearer YOUR_TOKEN"`
+    : `-H "x-access-key: YOUR_ACCESS_KEY"`;
+  $("code-curl").textContent = `# 1. Login and get a stateless Bearer token\ncurl -X POST ${origin}/api/v1/auth/login \\\n  -H "Content-Type: application/json" \\\n  -d '{"username":"STUDENT_ID","password":"PASSWORD","host":"lms17.tvu.ac.ir"}'\n\n# 2. Fetch upcoming classes\ncurl ${origin}/api/v1/next ${hdr}`;
+  $("code-js").textContent = `const res = await fetch("${origin}/api/v1/courses", {\n  headers: { Authorization: "Bearer " + token }\n});\nconst { courses } = await res.json();`;
+}
+
+async function bootApp(nocache = false) {
+  const q = nocache ? "?nocache=1" : "";
+  const [prof, coursesData, sessData, nextData, hwData, exData] = await Promise.all([
+    api(`/api/v1/profile${q}`),
+    api(`/api/v1/courses${q}`),
+    api(`/api/v1/sessions${q}`),
+    api(`/api/v1/next?limit=8${nocache ? "&nocache=1" : ""}`),
+    api(`/api/v1/homeworks${q}`).catch(() => ({ homeworks: [] })),
+    api(`/api/v1/exams${q}`).catch(() => ({ exams: [] })),
+  ]);
+
+  $("auth-view").classList.add("hidden");
+  $("app-view").classList.remove("hidden");
+  $("u-name").textContent = prof.student?.full_name || "دانشجوی سمیاد";
+  $("u-host").textContent = auth.host || prof.host || "lms17.tvu.ac.ir";
+  $("u-mode").textContent = auth.mode === "bearer" ? "• حالت پابلیک (Stateless)" : "• حالت سلف‌هاست (KV)";
+  $("u-sem").textContent = coursesData.semester ? `• ترم ${coursesData.semester}` : "";
+
+  startCountdown((nextData.sessions || [])[0]);
+
+  const upEl = $("pane-upcoming"); upEl.innerHTML = "";
+  (nextData.sessions || []).forEach((s) => upEl.appendChild(sessionCard(s)));
+  if (!upEl.children.length) upEl.innerHTML = '<div class="card">کلاس پیش‌رویی ثبت نشده است.</div>';
+
+  const allEl = $("pane-sessions"); allEl.innerHTML = "";
+  (sessData.sessions || []).forEach((s) => allEl.appendChild(sessionCard(s)));
+  if (!allEl.children.length) allEl.innerHTML = '<div class="card">جلسه‌ای یافت نشد.</div>';
+
+  const cEl = $("pane-courses"); cEl.innerHTML = "";
+  (coursesData.courses || []).forEach((c) => {
+    const d = document.createElement("div");
+    d.className = "item";
+    d.innerHTML = `<h4>${c.name}</h4><div class="meta"><span>👨‍🏫 ${c.teacher || "-"}</span><span>کد: ${c.lms_code || c.id}</span></div><div class="row-actions"><span class="badge">${c.type || "درس"}</span><a class="btn" href="${c.url}" target="_blank" rel="noopener">مشاهده در سمیاد</a></div>`;
+    cEl.appendChild(d);
+  });
+
+  const hwCount = (hwData.homeworks || []).reduce((n, t) => n + (t.rows?.length || 0), 0);
+  const exCount = (exData.exams || []).reduce((n, t) => n + (t.rows?.length || 0), 0);
+  $("pane-academic").innerHTML = `
+    <h3 style="margin-top:0">وضعیت تکالیف و آزمون‌ها</h3>
+    <p>تکالیف ثبت‌شده: <strong>${hwCount}</strong> مورد</p>
+    <p>آزمون‌های ثبت‌شده: <strong>${exCount}</strong> مورد</p>
+    <div class="hint">برای جزئیات خام JSON از اندپوینت‌های <code>/api/v1/homeworks</code> و <code>/api/v1/exams</code> استفاده کنید.</div>
+  `;
+
+  renderDevSnippets();
+}
+
+auth = loadAuth();
+if (auth) bootApp().catch(() => { saveAuth(null); });
+</script>
+</body>
+</html>

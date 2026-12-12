@@ -1,0 +1,32 @@
+# Secrets & credentials
+.env
+.env.*
+*.key
+.access-key
+cf/lms/.access-key
+scrape/cookies.json
+scrape/.refresh.lock
+cj.txt
+login_headers.txt
+
+# Local scraped/generated personal data
+scrape/pages/
+scrape/ajax/
+scrape/manifest.json
+scrape/after_login.html
+data/*
+!data/README.md
+
+# Root scratch HTML dumps
+/dummy_login.html
+/lms_*.html
+
+# Build & runtime caches
+cf/lms/.wrangler/
+cf/lms/.build/
+cf/lms/.cache/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
